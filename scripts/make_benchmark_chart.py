@@ -29,6 +29,8 @@ from sudoku_robot.solver import AVAILABLE_STRATEGIES  # noqa: E402
 
 COLORS = {"backtracking": "#2563eb", "rl": "#7c3aed", "humanizer": "#059669"}
 LABELS = {"backtracking": "Backtracking", "rl": "RL-guided", "humanizer": "Humanizer"}
+# The chart compares the three search-based solvers; `rl_full` (RL alone, no search steps to count) is not part of it.
+CHART_SOLVERS = ("backtracking", "rl", "humanizer")
 INK, MUTED, GRID = "#1f2937", "#6b7280", "#e5e7eb"
 
 
@@ -37,7 +39,7 @@ def measure(runs):
     data = {}
     for puzzle in PUZZLES:
         data[puzzle.name] = {}
-        for strategy in AVAILABLE_STRATEGIES:
+        for strategy in CHART_SOLVERS:
             results = [run_one(strategy, puzzle) for _ in range(runs)]
             assert all(r.valid for r in results), f"{strategy} failed on {puzzle.name}"
             data[puzzle.name][strategy] = (statistics.median(r.elapsed_ms for r in results),
@@ -62,7 +64,7 @@ def draw_chart(data, runs, out):
 
     # legend
     lx = W // 2 - 330
-    for name in AVAILABLE_STRATEGIES:
+    for name in CHART_SOLVERS:
         d.rectangle((lx, 108, lx + 22, 130), fill=COLORS[name])
         d.text((lx + 32, 119), LABELS[name], font=f["t"], fill=INK, anchor="lm")
         lx += 230
@@ -87,7 +89,7 @@ def draw_chart(data, runs, out):
     bar_w, gap = 56, 8
     for gi, pname in enumerate(names):
         gx = x0 + gi * group_w + group_w / 2 - (3 * bar_w + 2 * gap) / 2
-        for si, strategy in enumerate(AVAILABLE_STRATEGIES):
+        for si, strategy in enumerate(CHART_SOLVERS):
             ms, _ = data[pname][strategy]
             bx = gx + si * (bar_w + gap)
             top = y_of(ms)
@@ -100,7 +102,7 @@ def draw_chart(data, runs, out):
     d.text((x0, ty), "Time and search effort", font=f["h"], fill=INK, anchor="lm")
     ty += 24
     cols = [x0, x0 + 300, x0 + 700, x0 + 1100]
-    heads = ["Puzzle"] + [f"{LABELS[s]}: ms / steps" for s in AVAILABLE_STRATEGIES]
+    heads = ["Puzzle"] + [f"{LABELS[s]}: ms / steps" for s in CHART_SOLVERS]
     d.rectangle((x0 - 10, ty, x1, ty + 40), fill="#f1f5f9")
     for cx, h in zip(cols, heads):
         d.text((cx, ty + 20), h, font=f["tb"], fill=INK, anchor="lm")
@@ -108,14 +110,14 @@ def draw_chart(data, runs, out):
     for pname in names:
         d.line((x0 - 10, ty + 38, x1, ty + 38), fill=GRID, width=1)
         d.text((cols[0], ty + 19), pname, font=f["t"], fill=INK, anchor="lm")
-        for cx, strategy in zip(cols[1:], AVAILABLE_STRATEGIES):
+        for cx, strategy in zip(cols[1:], CHART_SOLVERS):
             ms, nodes = data[pname][strategy]
             d.text((cx, ty + 19), f"{fmt_ms(ms)} ms / {nodes:,}", font=f["t"], fill=COLORS[strategy], anchor="lm")
         ty += 38
 
     # takeaways, computed from the numbers above
     wins = {s: sum(1 for p in names if min(data[p], key=lambda k: data[p][k][0]) == s)
-            for s in AVAILABLE_STRATEGIES}
+            for s in CHART_SOLVERS}
     best = max(wins, key=wins.get)
     hardest = "inkala_hardest" if "inkala_hardest" in data else names[-1]
     bt, rl, hu = (data[hardest][s] for s in ("backtracking", "rl", "humanizer"))
