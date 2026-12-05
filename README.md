@@ -426,6 +426,8 @@ How far RL gets on its own (`rl_full` with the fallback switched off, shipped we
 
 It gets stuck exactly where a person would have to guess: with nothing to undo, one wrong guess ends in a dead end. Training is random, so this depends on the seed: with 400 practice puzzles, seeds 1 to 5 each solve 6 of the 7 samples (only the hardest one fails) and seed 0 solves 5. The shipped weights are seed 1. The random-puzzle rows above use one fixed set of generated puzzles (generator seed 2024).
 
+With more attempts it gets there: `RLFullSolver(attempts=N, fallback=False)` replays the puzzle with some random exploration (`retry_epsilon`, 0.15 by default) when an attempt ends in a dead end. This is a retry, not a search, because nothing is undone inside an attempt. In our own test on `inkala_hardest`, 5 of 5 training seeds (0 to 4) eventually solved it, after between 3,433 and 66,351 attempts (17 seconds to about 6 minutes). So RL alone can solve every puzzle if it keeps trying, but the hardest one is slow; the default makes a single attempt and then falls back to `rl`, so it always finishes quickly.
+
 How the Humanizer compares with backtracking on the samples:
 
 | Puzzle | Humanizer | Backtracking |
