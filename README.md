@@ -11,8 +11,8 @@ end effector and an **iPhone** acting as an RTSP camera. It:
 
 1. **Sees:** grabs one frame from the iPhone, finds the printed grid, flattens
    the perspective, and reads the 81 cells by template matching.
-2. **Solves:** with one of three strategies: classic backtracking,
-   RL-guided backtracking, or the **Humanizer**, which uses human solving
+2. **Solves:** with one of four strategies: classic backtracking,
+   RL-guided backtracking, **RL on its own** (`rl_full`), or the **Humanizer**, which uses human solving
    techniques and explains every step.
 3. **Writes:** moves the pen to every empty cell on the paper and either
    presses a dot (`mark` mode, the default) or draws the digit in
@@ -404,14 +404,27 @@ drift apart, and another checks that each path draws exactly the segments of its
 
 ## Solver strategies
 
-All three implement `SudokuSolver.solve(grid)`, are registered in
+All four implement `SudokuSolver.solve(grid)`, are registered in
 `solver/factory.py`, and are selected with `--solver`.
 
 | Name | How it solves |
 |---|---|
 | `backtracking` | Depth-first search with bitmask constraint tracking. It always branches on the empty cell with the fewest candidates (MRV). Pure search with no explanation. |
 | `rl` | The same complete search, but a linear Q-learning agent chooses the branching cell. Its features are a bias term, the cell's candidate count, and its peers' candidate count. It learns something close to MRV and gives up after 100k nodes. |
+| `rl_full` | **Reinforcement learning solves the puzzle itself, with no search and no undo.** A Q-learning agent (linear, five features, no neural network) places every digit: each action is "put digit d in cell (r, c)", only legal digits are offered, and it always plays the highest-Q move. Rewards while training: -1 for every move (so it aims for as few moves as possible), -5 for a wrong digit (the move is refused and it must try another one, so the wasted attempt counts as a step), +10 for finishing. It rediscovered a human rule by itself: the learned weights favour naked singles (cells with a single candidate) and cells with few candidates. If it gets stuck it returns nothing (`fallback=False`) or, by default, hands the puzzle to `rl` and reports `stats["rl_alone"] = False`, so a hybrid result is never presented as pure RL. See the results below. |
 | `humanizer` | **No search unless it's forced.** It keeps pencil-mark candidates for every cell and, at every step, applies the simplest technique that works anywhere on the grid, in this order: naked single, hidden single, naked pair, hidden pair, pointing pair, box-line reduction. Pairs, pointing and box-line only remove candidates; after them it goes straight back to singles. Only when no technique applies does it **guess**. It guesses on a cell with the fewest candidates, keeps solving by logic, and undoes the guess on a contradiction. When several deductions are available, it takes the one in the fullest unit (what a person notices first), so the fill order jumps around the grid. Each cell is labelled **logic**, **logic after a guess**, or **guess**. |
+
+How far RL gets on its own (`rl_full` with the fallback switched off, shipped weights from `python -m sudoku_robot.solver.rl.train_full`, seed 1):
+
+| Puzzles | RL alone solves |
+|---|---|
+| The 7 sample puzzles | **6 of 7.** It is stuck only on `inkala_hardest` |
+| 40 random puzzles with one solution each, ~40 clues | 40 of 40 |
+| ~32 clues | 37 of 40 |
+| ~28 clues | 32 of 40 |
+| ~25 clues | 18 of 40 |
+
+It gets stuck exactly where a person would have to guess: with nothing to undo, one wrong guess ends in a dead end. Training is random, so this depends on the seed: with 400 practice puzzles, seeds 1 to 5 each solve 6 of the 7 samples (only the hardest one fails) and seed 0 solves 5. The shipped weights are seed 1. The random-puzzle rows above use one fixed set of generated puzzles (generator seed 2024).
 
 How the Humanizer compares with backtracking on the samples:
 
@@ -469,11 +482,12 @@ one solution. `count_solutions()` checks any grid.
 
 `python -m pytest` covers:
 
-- **All three solvers**, including for the Humanizer:
+- **All four solvers**, including for the Humanizer:
   - every technique, on hand-built candidate states;
   - pure-logic solving of `physical_demo` with 0 guesses;
   - that it never calls the other solvers;
   - a full replay proving it always used the simplest technique available.
+- **`rl_full`:** it solves six samples alone without any search, reports honestly when it is stuck, never offers an illegal move, and its fallback returns a valid solution.
 - **The writer:**
   - `mark` mode;
   - the fill order passed in by the solver;
