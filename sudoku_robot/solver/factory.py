@@ -7,11 +7,13 @@ strategy later means adding one line here -- nothing else changes.
 from .base import SudokuSolver
 from .backtracking import BacktrackingSolver
 from .humanizer import HumanizerSolver
+from .rl.full_solver import RLFullSolver
 from .rl.rl_solver import RLSolver
 
 AVAILABLE_STRATEGIES = {
     "backtracking": BacktrackingSolver,
     "rl": RLSolver,
+    "rl_full": RLFullSolver,
     "humanizer": HumanizerSolver,
 }
 
