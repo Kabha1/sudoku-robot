@@ -8,8 +8,8 @@
 [![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/MohammedBDE/sudoku-robot)
 
 > **Graduation project:** B.Sc. in Computer Science, Netanya Academic College.
-> Built by a team of two: **Mohammed Biadse** ([@MohammedBDE](https://github.com/MohammedBDE))
-> and **Mohammed Kabha** ([@Kabha1](https://github.com/Kabha1)).
+> Built by a team of three: **Mohammed Biadse** ([@MohammedBDE](https://github.com/MohammedBDE)),
+> **Mohammed Kabha** ([@Kabha1](https://github.com/Kabha1)) and **Shafei Ighbaria**.
 > Original repository: [MohammedBDE/sudoku-robot](https://github.com/MohammedBDE/sudoku-robot).
 
 <p align="center">
