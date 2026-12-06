@@ -17,9 +17,9 @@
 </p>
 
 A Sudoku-solving robot built on a **mycobot 280 Pi** arm with a pen in its
-end effector and an **iPhone** acting as an RTSP camera. It:
+end effector and a **camera** that streams over RTSP. It:
 
-1. **Sees:** grabs one frame from the iPhone, finds the printed grid, flattens
+1. **Sees:** grabs one frame from the camera, finds the printed grid, flattens
    the perspective, and reads the 81 cells by template matching.
 2. **Solves:** with one of four strategies: classic backtracking,
    RL-guided backtracking, **RL on its own** (`rl_full`), or the **Humanizer**, which uses human solving
@@ -33,7 +33,7 @@ simulated arm), the renderer and the tests need no hardware.
 
 > **Status: verified on the real robot.** The full pipeline has been run end
 > to end on the real **mycobot 280** arm: the puzzle was **read from the
-> iPhone camera** (`--from-camera`), solved, and the **complete solution was
+> camera** (`--from-camera`), solved, and the **complete solution was
 > written onto the paper** in `digit` mode (seven-segment digits). The run was
 > filmed. All three solvers (`backtracking`, `rl`, `humanizer`) were tried,
 > and the corner check passed.
@@ -61,13 +61,13 @@ sudoku_robot/            the Python package (all the real code)
     cli.py                 entry point: python -m sudoku_robot
     config.py  fonts.py    every file path, serial setting and reach limit; font lookup
     solver/                backtracking, rl/, humanizer, plus the SudokuSolver interface
-    vision/                iPhone capture, grid detection, digit recognition
+    vision/                camera capture, grid detection, digit recognition
     writer/                arm controllers, grid layouts, corner check, digit strokes, write pipeline
     puzzles/  benchmark/   sample puzzles, generator, printable-PNG renderer; solver comparison
 config/                  per-robot settings YOU edit or re-teach (see "Robot-specific files")
     corners.json             3 grid-corner poses: planned by place_paper.py or taught (per setup)
     arm_calibration.json     pen-down/up heights + tool orientation (re-measure per setup)
-    camera_config.json       your iPhone's RTSP URL (gitignored; copy the example)
+    camera_config.json       your camera's RTSP URL (gitignored; copy the example)
     camera_config.example.json
     README.md                what each of these files is
 scripts/                 things you run directly (they work from any folder)
@@ -167,8 +167,8 @@ Manual equivalent of `scripts/setup.ps1` (run from the project root):
    ```bash
    cp config/camera_config.example.json config/camera_config.json
    ```
-   Then put the `rtsp://...` URL your iPhone RTSP app displays in the file.
-   The phone must be on the same WiFi network with the app in the foreground.
+   Then put the `rtsp://...` URL of your camera in the file.
+   The camera must be on the same network as the computer.
    Check the connection with `python -m sudoku_robot.vision.capture_check`.
 4. **Re-teach the robot-specific files** (next section) before any real-arm write.
 
@@ -266,7 +266,7 @@ You need: the arm powered and connected, the pen mounted, a ruler, and tape.
 ## How it fits together
 
 ```
-iPhone (RTSP) ──► vision/camera_source ──► vision/grid_detector ──► vision/digit_recognizer
+Camera (RTSP) ──► vision/camera_source ──► vision/grid_detector ──► vision/digit_recognizer
                                                                           │  9x9 Grid
 sample puzzle (puzzles/samples) ─────────────────────────────────────────►┤
                                                                           ▼
@@ -541,7 +541,7 @@ calibration and pen pressure, not stroke definitions.
 What has been run on the real mycobot 280 (reported by the project team and
 filmed):
 
-- the **whole pipeline in one go:** read the printed puzzle from the iPhone
+- the **whole pipeline in one go:** read the printed puzzle from the
   camera, solve it, and write the full solution onto the paper;
 - in **`digit` mode**, so the seven-segment digit strokes were drawn, not just
   dots;
