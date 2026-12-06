@@ -1,10 +1,20 @@
-# sudoku_robot
+# Sudoku Robot
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![OpenCV](https://img.shields.io/badge/Vision-OpenCV-5C3EE8?logo=opencv&logoColor=white)](https://opencv.org/)
 [![Robot](https://img.shields.io/badge/Robot-myCobot%20280%20Pi-00A86B)](https://www.elephantrobotics.com/en/mycobot-280-pi-2023-en/)
 [![Solvers](https://img.shields.io/badge/solvers-backtracking%20%7C%20RL%20%7C%20human--style-FF6F00)](https://github.com/MohammedBDE/sudoku-robot)
 [![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/MohammedBDE/sudoku-robot)
+
+> **Graduation project:** B.Sc. in Computer Science, Netanya Academic College.
+> Built by a team of two: **Mohammed Biadse** ([@MohammedBDE](https://github.com/MohammedBDE))
+> and **Mohammed Kabha** ([@Kabha1](https://github.com/Kabha1)).
+> Original repository: [MohammedBDE/sudoku-robot](https://github.com/MohammedBDE/sudoku-robot).
+
+<p align="center">
+  <img src="docs/real_run_2.jpg" alt="The myCobot 280 arm writing the solution on the printed Sudoku" width="420">
+</p>
 
 A Sudoku-solving robot built on a **mycobot 280 Pi** arm with a pen in its
 end effector and an **iPhone** acting as an RTSP camera. It:
@@ -36,7 +46,7 @@ simulated arm), the renderer and the tests need no hardware.
 ## Quick start (any machine, no hardware)
 
 ```bash
-git clone <this repo> sudoku_robot && cd sudoku_robot
+git clone https://github.com/Kabha1/sudoku-robot.git sudoku_robot && cd sudoku_robot
 # Windows:  powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 # Linux/Pi: bash scripts/setup.sh
 python -m sudoku_robot --solver humanizer --puzzle physical_demo --write --explain   # solve + simulated write
@@ -528,7 +538,7 @@ calibration and pen pressure, not stroke definitions.
 
 ## Hardware verification
 
-What has been run on the real mycobot 280 (reported by the project owner and
+What has been run on the real mycobot 280 (reported by the project team and
 filmed):
 
 - the **whole pipeline in one go:** read the printed puzzle from the iPhone
