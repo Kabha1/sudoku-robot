@@ -9,7 +9,7 @@
 
 > **Graduation project:** B.Sc. in Computer Science, Netanya Academic College.
 > Built by a team of three: **Mohammed Biadse** ([@MohammedBDE](https://github.com/MohammedBDE)),
-> **Mohammed Kabha** ([@Kabha1](https://github.com/Kabha1)) and **Shafei Ighbaria**.
+> **Mohammed Kabha** ([@Kabha1](https://github.com/Kabha1), [LinkedIn](https://www.linkedin.com/in/muhammad-kabha-7b0a19421)) and **Shafei Ighbaria**.
 > Original repository: [MohammedBDE/sudoku-robot](https://github.com/MohammedBDE/sudoku-robot).
 
 <p align="center">
